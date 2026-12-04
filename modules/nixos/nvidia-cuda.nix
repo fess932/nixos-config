@@ -40,7 +40,7 @@
     cudaPackages_12_8.cudnn
     pciutils
     vulkan-tools
-    nvtopPackages.nvidia
+    nvtop
 
     # nvcc из 12.8 не дружит с современным gcc — держим 13-й рядом
     # и под именами, которые ждут cmake-скрипты.
