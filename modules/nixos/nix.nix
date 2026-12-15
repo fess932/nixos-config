@@ -41,7 +41,7 @@
   nix.gc = {
     automatic = true;
     dates = "weekly";
-    options = "--delete-older-than 7d";
+    options = "--delete-old"; # откаты не нужны: остаётся только текущая система
   };
 
   # Дедупликация store хардлинками. Отдельным заданием, а не auto-optimise-store,
