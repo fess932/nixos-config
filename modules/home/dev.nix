@@ -41,7 +41,7 @@
     zed-editor
     teleport
 
-    (jetbrains.goland.override {
+    (goland.override {
       vmopts = ''
         -Xms128m
         -Xmx1024m
