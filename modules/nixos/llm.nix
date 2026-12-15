@@ -33,10 +33,9 @@ in
 {
   services.llama-cpp = {
     enable = true;
-    # Только sm_89 (RTX 4080): иначе nvcc собирает под все архитектуры, в разы дольше.
-    package = (pkgs.llama-cpp.override { cudaSupport = true; }).overrideAttrs (old: {
-      cmakeFlags = old.cmakeFlags ++ [ (lib.cmakeFeature "CMAKE_CUDA_ARCHITECTURES" "89") ];
-    });
+    # Из pkgsCuda: готовая сборка из cache.nixos-cuda.org на той же CUDA,
+    # что и всё остальное (см. nvidia-cuda.nix), без сборки у себя.
+    package = pkgs.pkgsCuda.llama-cpp;
     settings = {
       host = "0.0.0.0";
       port = 1234;

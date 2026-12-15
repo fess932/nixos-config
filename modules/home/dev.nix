@@ -24,7 +24,6 @@
 
   home.packages = with pkgs; [
     # nix-тулинг
-    nil
     nixd
     nixfmt
 

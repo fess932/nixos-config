@@ -5,10 +5,15 @@
   nix.settings = {
     substituters = [
       "https://cache.nixos.org"
+      # Официальный кеш CUDA-сборок nixpkgs (wiki.nixos.org/wiki/CUDA):
+      # llama-cpp, torch и прочее с cudaSupport приходят готовыми, а не
+      # собираются часами. cache.nixos.org CUDA не кеширует.
+      "https://cache.nixos-cuda.org"
     ];
 
     trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
     ];
 
     trusted-users = [

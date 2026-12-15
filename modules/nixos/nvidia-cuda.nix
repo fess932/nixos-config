@@ -1,6 +1,23 @@
-# NVIDIA-драйвер, Vulkan/VA-API и тулчейн для сборки CUDA-кода.
+# NVIDIA-драйвер, Vulkan/VA-API и CUDA.
+#
+# CUDA одна на всю систему: pkgs.pkgsCuda — nixpkgs с cudaSupport, его сборки
+# лежат готовыми в cache.nixos-cuda.org (см. nix.nix). Оттуда же llama-cpp
+# (llm.nix) и torch, так что версия CUDA везде одна и двигается вместе с
+# flake.lock.
 { config, pkgs, ... }:
 
+let
+  cuda = pkgs.pkgsCuda;
+
+  # Python с torch на этой CUDA. Проекты на uv берут torch отсюда:
+  #   uv venv --python python3 --system-site-packages
+  # и не ставят свой (override-dependencies в pyproject.toml).
+  python = cuda.python3.withPackages (ps: with ps; [
+    torch
+    torchvision
+    torchaudio
+  ]);
+in
 {
   services.xserver.videoDrivers = [ "nvidia" ];
 
@@ -36,21 +53,13 @@
   };
 
   environment.systemPackages = with pkgs; [
-    cudaPackages_12_8.cudatoolkit
-    cudaPackages_12_8.cudnn
+    cuda.cudaPackages.cudatoolkit
+    cuda.cudaPackages.cudnn
+    python
     pciutils
     vulkan-tools
     nvtop
 
-    # nvcc из 12.8 не дружит с современным gcc — держим 13-й рядом
-    # и под именами, которые ждут cmake-скрипты.
-    gcc13
-    (runCommand "gcc13-compat" { } ''
-      mkdir -p $out/bin
-      ln -s ${gcc13}/bin/gcc $out/bin/gcc-13
-      ln -s ${gcc13}/bin/g++ $out/bin/g++-13
-      ln -s ${gcc13}/bin/cpp $out/bin/cpp-13
-    '')
     ninja
   ];
 
@@ -61,10 +70,10 @@
   environment.variables = {
     VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.x86_64.json";
     VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.x86_64.json";
-    LD_LIBRARY_PATH = "/run/opengl-driver/lib";
-    CUDA_HOME = "${pkgs.cudaPackages_12_8.cudatoolkit}";
-    CUDA_PATH = "${pkgs.cudaPackages_12_8.cudatoolkit}";
-    CUDAHOSTCXX = "${pkgs.gcc13}/bin/g++";
+    CUDA_HOME = "${cuda.cudaPackages.cudatoolkit}";
+    CUDA_PATH = "${cuda.cudaPackages.cudatoolkit}";
+    # Компилятор, с которым nixpkgs собирает эту CUDA: nvcc с ним точно дружит.
+    CUDAHOSTCXX = "${cuda.cudaPackages.backendStdenv.cc}/bin/c++";
   };
 
   systemd.tmpfiles.rules = [
