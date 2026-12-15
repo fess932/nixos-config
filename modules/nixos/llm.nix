@@ -1,5 +1,8 @@
-# llama.cpp на CUDA: модель для перевода книг в kobibri (192.168.0.200).
-# kobibri ходит на :1234/v1 и сверяет имя модели в /v1/models с alias.
+# llama.cpp на CUDA в router-режиме: модели из пресетов грузятся в VRAM по
+# первому запросу (поле "model") и выгружаются после 10 минут простоя.
+# Одновременно держится одна: на 16 ГБ две 12B не влезают, лишняя вытесняется.
+# gemma-4-12b-it переводит книги в kobibri (192.168.0.200); kobibri сверяет
+# имя в /v1/models с именем секции точно.
 { lib, pkgs, ... }:
 
 let
@@ -7,6 +10,24 @@ let
     url = "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/resolve/main/gemma-4-12b-it-Q6_K.gguf";
     sha256 = "6f394336500bb5409bd68c31aa9d75097b5e6104f6cf30c82a09a7b64df41faf";
   };
+
+  # Секция = модель, имя секции = её id в API. Ключи = флаги llama-server без "--".
+  # Новая модель: fetchurl (хеш даёт nix-prefetch-url <url>) и секция ниже.
+  presets = pkgs.writeText "llama-models.ini" ''
+    version = 1
+
+    [*]
+    n-gpu-layers = 99
+    flash-attn = on
+    jinja = true
+    parallel = 1
+
+    [gemma-4-12b-it]
+    model = ${gemma}
+    ctx-size = 16384
+    ; без размышлений: для перевода в ~4 раза быстрее при почти том же качестве
+    reasoning-budget = 0
+  '';
 in
 {
   services.llama-cpp = {
@@ -18,16 +39,8 @@ in
     settings = {
       host = "0.0.0.0";
       port = 1234;
-      model = gemma;
-      alias = "gemma-4-12b-it";
-      n-gpu-layers = 99;
-      ctx-size = 16384;
-      parallel = 1;
-      flash-attn = "on";
-      jinja = true;
-      # Без размышлений: для перевода в ~4 раза быстрее при почти том же качестве.
-      reasoning-budget = 0;
-      # Выгружает модель из VRAM после 10 минут простоя, первый запрос поднимает её снова.
+      models-preset = presets;
+      models-max = 1;
       sleep-idle-seconds = 600;
     };
   };
