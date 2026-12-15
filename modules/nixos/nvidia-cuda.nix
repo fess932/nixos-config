@@ -66,7 +66,14 @@ in
   ];
 
   environment.sessionVariables = {
-    LD_LIBRARY_PATH = "/run/opengl-driver/lib";
+    # Драйвер, а за ним библиотеки nix-ld: колёса из PyPI ждут libstdc++ и
+    # zlib там, где их держит обычный Linux.
+    LD_LIBRARY_PATH = "/run/opengl-driver/lib:/run/current-system/sw/share/nix-ld/lib";
+
+    # Проекты на uv берут python3 отсюда (с torch на этой CUDA), а не качают
+    # свой. .venv делается один раз: uv venv --system-site-packages
+    UV_PYTHON = "/run/current-system/sw/bin/python3";
+    UV_PYTHON_PREFERENCE = "only-system";
   };
 
   environment.variables = {
