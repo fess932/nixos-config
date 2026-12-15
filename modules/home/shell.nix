@@ -41,7 +41,7 @@
           $1⠀⠀⠀⠀⠀⠀⢺⣿⠋⠀⠈⢿⣿⣆⠀⠀⠀$2⠙⣿⡗⠀⠀⠀⠀⠀⠀
         '';
         color = { "1" = "blue"; "2" = "cyan"; };
-        padding = { left = 4; right = 2; };
+        padding = { top = 1; left = 4; right = 2; };
       };
       display = {
         separator = " ";
