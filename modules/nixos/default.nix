@@ -5,6 +5,7 @@
     ./nix.nix
     ./hardware.nix
     ./nvidia-cuda.nix
+    ./llm.nix
     ./desktop.nix
     ./virtualisation.nix
     ./users.nix
