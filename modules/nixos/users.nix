@@ -24,8 +24,6 @@
 
   security.sudo = {
     enable = true;
-    extraConfig = ''
-      Defaults timestamp_timeout=30 # Set timeout to 15 minutes
-    '';
+    wheelNeedsPassword = false;
   };
 }
