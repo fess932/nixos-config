@@ -19,32 +19,55 @@
   };
 
   # Приветствие в каждой интерактивной fish (вызов — в interactiveShellInit).
+  # Оформление под microfetch: его брайлевский логотип, иконки Nerd Font.
   # loadavg вместо cpuusage: cpuusage ждёт 200 мс между замерами /proc/stat.
-  # Загрузку GPU fastfetch для NVIDIA не умеет — берём из nvidia-smi.
+  # GPU целиком из одного вызова nvidia-smi: загрузку GPU fastfetch для
+  # NVIDIA не умеет, а так быстрее, чем модуль gpu + отдельная команда.
   programs.fastfetch = {
     enable = true;
-    settings.modules = [
-      "title"
-      "os"
-      "kernel"
-      "uptime"
-      "shell"
-      { type = "cpu"; temp = true; }
-      "loadavg"
-      "memory"
-      {
-        type = "gpu";
-        driverSpecific = true;
-        temp = true;
-        format = "{name} | {temperature} | VRAM {dedicated-used} / {dedicated-total}";
-      }
-      {
-        type = "command";
-        key = "GPU Load";
-        text = "nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader";
-      }
-      { type = "disk"; folders = "/"; }
-    ];
+    settings = {
+      logo = {
+        type = "data";
+        source = ''
+          $1⠀⠀⠀⠀⠀⠀⢼⣿⣄⠀⠀⠀⠹⣿⣷⡀⠀⣠⣿⡧⠀⠀⠀⠀⠀⠀
+          ⠀⠀⠀⠀⠀⠀⠈⢿⣿⣆⠀⠀⠀⠘⣿⣿⣴⣿⡿⠁⠀⠀⠀⠀⠀⠀
+          ⠀⠀⠀⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⡜⢿⣿⣟⠀⠀⠀⢀⡄⠀⠀⠀
+          ⠀⠀⠀⠉⠉⠉⠉⣩⣭⡭⠉⠉⠉⠉⠉⠈⢿⣿⣆⠀⢠⣿⣿⠂⠀⠀
+          ⠀⠀⠀⠀⠀⠀⣼⣿⡟⠀⠀⠀⠀⠀⠀⠀⠀⢻⡟⣡⣿⣿⠃⠀⠀⠀
+          ⢸⣿⣿⣿⣿⣿⣿⠏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⡇
+          ⠀⠀⠀⢠⣿⣿⢋⣼⣧⠀⠀⠀⠀⠀⠀⠀⠀⣼⣿⡟⠀⠀⠀⠀⠀⠀
+          ⠀⠀⠠⣿⣿⠃⠀⠹⣿⣷⡀⣀⣀⣀⣀⣀⣚⣛⣋⣀⣀⣀⣀⠀⠀⠀
+          ⠀⠀⠀⠘⠁⠀⠀⠀⣽⣿⣷⡜⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠃⠀⠀⠀
+          ⠀⠀⠀⠀⠀⠀⢀⣾⣿⠟⣿⣿⡄⠀⠀⠀⠹⣿⣷⡀⠀⠀⠀⠀⠀⠀
+          ⠀⠀⠀⠀⠀⠀⢺⣿⠋⠀⠈⢿⣿⣆⠀⠀⠀⠙⣿⡗⠀⠀⠀⠀⠀⠀
+        '';
+        color."1" = "blue";
+        padding = { left = 4; right = 2; };
+      };
+      display = {
+        separator = " ";
+        key.width = 16;
+        color.keys = "cyan";
+        temp.ndigits = 0;
+      };
+      modules = [
+        { type = "title"; format = "{user-name-colored}@{host-name-colored} ~"; }
+        { type = "os"; key = "  System"; format = "{pretty-name}"; }
+        { type = "kernel"; key = "  Kernel"; format = "{sysname} {release} ({arch})"; }
+        { type = "cpu"; key = "  CPU"; temp = true; format = "{name} @ {freq-max} · {temperature}"; }
+        { type = "loadavg"; key = "󰓅  Load"; }
+        { type = "shell"; key = "  Shell"; format = "{pretty-name}"; }
+        { type = "uptime"; key = "󰅐  Uptime"; }
+        { type = "memory"; key = "󰍛  Memory"; }
+        {
+          type = "command";
+          key = "󰢮  GPU";
+          text = "nvidia-smi --query-gpu=name,temperature.gpu,utilization.gpu,memory.used,memory.total --format=csv,noheader,nounits | awk -F', ' '{printf \"%s · %.0f°C · %s%% · VRAM %.1f / %.1f GiB\", $1, $2, $3, $4/1024, $5/1024}'";
+        }
+        { type = "disk"; key = "󱥎  Storage (/)"; folders = "/"; format = "{size-used} / {size-total} ({size-percentage})"; }
+        { type = "colors"; key = "  Colors"; symbol = "circle"; }
+      ];
+    };
   };
 
   programs.fish = {
