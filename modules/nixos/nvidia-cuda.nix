@@ -17,6 +17,7 @@ let
     torchvision
     torchaudio
     flash-attn # qwen-tts; иначе uv собирает его из исходников через nvcc
+    torchcodec # f5-tts; колесо из pip собрано под другой torch и не грузится
   ]);
 in
 {
