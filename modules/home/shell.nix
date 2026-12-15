@@ -21,8 +21,7 @@
   # Приветствие в каждой интерактивной fish (вызов — в interactiveShellInit).
   # Оформление под microfetch: его брайлевский логотип, иконки Nerd Font.
   # loadavg вместо cpuusage: cpuusage ждёт 200 мс между замерами /proc/stat.
-  # GPU целиком из одного вызова nvidia-smi: загрузку GPU fastfetch для
-  # NVIDIA не умеет, а так быстрее, чем модуль gpu + отдельная команда.
+  # GPU через nvidia-smi: загрузку GPU fastfetch для NVIDIA не умеет.
   programs.fastfetch = {
     enable = true;
     settings = {
@@ -63,7 +62,19 @@
         {
           type = "command";
           key = "󰢮  GPU";
-          text = "nvidia-smi --query-gpu=name,temperature.gpu,utilization.gpu,memory.used,memory.total --format=csv,noheader,nounits | awk -F', ' '{printf \"%s · %.0f°C · %s%% · VRAM %.1f / %.1f GiB\", $1, $2, $3, $4/1024, $5/1024}'";
+          text = "nvidia-smi --format=csv,noheader,nounits --query-gpu=name,temperature.gpu | awk -F', ' '{printf \"%s · %.0f°C\", $1, $2}'";
+        }
+        {
+          type = "command";
+          key = "󰾆  GPU Load";
+          # Аналога loadavg у GPU нет: драйвер хранит лишь буфер замеров за
+          # последние ~10–20 с. Берём среднее по нему, а не мгновенное значение.
+          text = "nvidia-smi -q -d UTILIZATION,POWER | awk '/GPU Utilization Samples/{s=1} s&&/Avg/&&!u{u=$3} /Average Power Draw/&&!p{p=$(NF-1)} /Current Power Limit/&&!l{l=$(NF-1)} END{printf \"%s%% avg · %.0f / %.0f W\", u, p, l}'";
+        }
+        {
+          type = "command";
+          key = "󰘚  VRAM";
+          text = "nvidia-smi --format=csv,noheader,nounits --query-gpu=memory.used,memory.total | awk -F', ' '{printf \"%.1f GiB / %.1f GiB (%.0f%%)\", $1/1024, $2/1024, 100*$1/$2}'";
         }
         { type = "disk"; key = "󱥎  Storage (/)"; folders = "/"; format = "{size-used} / {size-total} ({size-percentage})"; }
         { type = "colors"; key = "  Colors"; symbol = "circle"; }
