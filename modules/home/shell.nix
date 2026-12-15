@@ -18,6 +18,35 @@
     enableFishIntegration = true;
   };
 
+  # Приветствие в каждой интерактивной fish (вызов — в interactiveShellInit).
+  # loadavg вместо cpuusage: cpuusage ждёт 200 мс между замерами /proc/stat.
+  # Загрузку GPU fastfetch для NVIDIA не умеет — берём из nvidia-smi.
+  programs.fastfetch = {
+    enable = true;
+    settings.modules = [
+      "title"
+      "os"
+      "kernel"
+      "uptime"
+      "shell"
+      { type = "cpu"; temp = true; }
+      "loadavg"
+      "memory"
+      {
+        type = "gpu";
+        driverSpecific = true;
+        temp = true;
+        format = "{name} | {temperature} | VRAM {dedicated-used} / {dedicated-total}";
+      }
+      {
+        type = "command";
+        key = "GPU Load";
+        text = "nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader";
+      }
+      { type = "disk"; folders = "/"; }
+    ];
+  };
+
   programs.fish = {
     enable = true;
 
@@ -47,8 +76,8 @@
 
     interactiveShellInit = ''
       set fish_greeting ""
-      if status --is-interactive; and type -q microfetch
-        microfetch
+      if status --is-interactive; and type -q fastfetch
+        fastfetch
       end
 
       function auto_source_uv --on-variable PWD

@@ -14,7 +14,6 @@
     gdu
     tmux
     openssl
-    microfetch
 
     google-chrome
 
