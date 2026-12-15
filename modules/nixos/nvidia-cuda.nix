@@ -16,6 +16,7 @@ let
     torch
     torchvision
     torchaudio
+    flash-attn # qwen-tts; иначе uv собирает его из исходников через nvcc
   ]);
 in
 {
